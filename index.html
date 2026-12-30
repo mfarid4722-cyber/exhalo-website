@@ -15,28 +15,28 @@
             color: #0F172A;
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
-        }
-
-        .wordmark-exhalo {
-            font-weight: 800;
-            letter-spacing: -0.04em;
-        }
-
-        /* Sky-blue bright gradient */
-        .sky-hero-bg {
-            background: linear-gradient(135deg, #BAE6FD 0%, #7DD3FC 48%, #38BDF8 100%);
-        }
-
-        /* Background foto dari GitHub yang ditutup gradasi biru langit */
+        /* Background foto dari GitHub yang samar (tanpa efek gradasi) */
         .login-photo-bg {
-            --login-bg-url: url('https://raw.githubusercontent.com/USERNAME/REPO/main/bg%20exhalo.jpg');
-            background-image:
-                linear-gradient(135deg, rgba(186, 230, 253, 0.88) 0%, rgba(56, 189, 248, 0.82) 52%, rgba(2, 132, 199, 0.86) 100%),
-                var(--login-bg-url);
+            position: relative;
+            background-color: #EBF5FF;
+            overflow: hidden;
+        }
+        .login-photo-bg::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/USERNAME/REPO/main/bg%20exhalo.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            opacity: 0.22;
+            filter: blur(2px) saturate(0.85);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .login-photo-bg > * {
+            position: relative;
+            z-index: 1;
         }
 
         .soft-card {
@@ -86,23 +86,7 @@
         <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl border border-sky-100 shadow-xl shadow-sky-900/15 p-7 sm:p-8 space-y-6">
             <div class="flex flex-col items-center text-center space-y-2">
                 <img src="https://raw.githubusercontent.com/USERNAME/REPO/main/logo%20exhalo.jpg" alt="Logo Exhalo"
-                    class="w-16 h-16 rounded-2xl shadow-sm object-cover border border-sky-100"
-                    onerror="this.classList.add('hidden'); document.getElementById('login-logo-fallback').classList.remove('hidden');">
-                <svg id="login-logo-fallback" class="hidden w-16 h-16 rounded-2xl shadow-sm" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Exhalo">
-                    <defs>
-                        <linearGradient id="exhaloBgLogin" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#06B6D4"/>
-                            <stop offset="100%" stop-color="#0B4F9C"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="120" height="120" rx="28" fill="url(#exhaloBgLogin)"/>
-                    <ellipse cx="52" cy="75" rx="30" ry="6" fill="#0B2545" opacity="0.18"/>
-                    <path d="M22 36L31 30H77L68 71L18 66L22 36Z" fill="#F8FAFC" stroke="#0B2545" stroke-width="2.6" stroke-linejoin="round"/>
-                    <path d="M77 30L86 35L81 67L68 71L77 30Z" fill="#38BDF8" stroke="#0B2545" stroke-width="2.6" stroke-linejoin="round"/>
-                    <path d="M28 42L56 44L53 62L25 60L28 42Z" fill="#1E3A5F" stroke="#0B2545" stroke-width="2.4" stroke-linejoin="round"/>
-                    <path d="M91 49C106 49 108 72 86 81C81 83 78 85 75 87" stroke="#0B2545" stroke-width="8" stroke-linecap="round"/>
-                    <path d="M91 49C106 49 108 72 86 81C81 83 78 85 75 87" stroke="#F1F5F9" stroke-width="4.2" stroke-linecap="round"/>
-                </svg>
+                    class="w-16 h-16 rounded-2xl shadow-sm object-cover border border-sky-100">
                 <div class="wordmark-exhalo text-[34px] leading-none">
                     <span class="text-[#0B2545]">exhal</span><span class="text-[#00A8E8]">o</span>
                 </div>
@@ -145,23 +129,7 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <img src="https://raw.githubusercontent.com/USERNAME/REPO/main/logo%20exhalo.jpg" alt="Logo Exhalo"
-                            class="w-10 h-10 rounded-xl shadow-sm object-cover border border-sky-100 shrink-0"
-                            onerror="this.classList.add('hidden'); document.getElementById('sidebar-logo-fallback').classList.remove('hidden');">
-                        <svg id="sidebar-logo-fallback" class="hidden w-10 h-10 rounded-xl shadow-sm shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Exhalo">
-                            <defs>
-                                <linearGradient id="exhaloBgSide" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#06B6D4"/>
-                                    <stop offset="100%" stop-color="#0B4F9C"/>
-                                </linearGradient>
-                            </defs>
-                            <rect width="120" height="120" rx="28" fill="url(#exhaloBgSide)"/>
-                            <ellipse cx="52" cy="75" rx="30" ry="6" fill="#0B2545" opacity="0.18"/>
-                            <path d="M22 36L31 30H77L68 71L18 66L22 36Z" fill="#F8FAFC" stroke="#0B2545" stroke-width="2.6" stroke-linejoin="round"/>
-                            <path d="M77 30L86 35L81 67L68 71L77 30Z" fill="#38BDF8" stroke="#0B2545" stroke-width="2.6" stroke-linejoin="round"/>
-                            <path d="M28 42L56 44L53 62L25 60L28 42Z" fill="#1E3A5F" stroke="#0B2545" stroke-width="2.4" stroke-linejoin="round"/>
-                            <path d="M91 49C106 49 108 72 86 81C81 83 78 85 75 87" stroke="#0B2545" stroke-width="8" stroke-linecap="round"/>
-                            <path d="M91 49C106 49 108 72 86 81C81 83 78 85 75 87" stroke="#F1F5F9" stroke-width="4.2" stroke-linecap="round"/>
-                        </svg>
+                            class="w-10 h-10 rounded-xl shadow-sm object-cover border border-sky-100 shrink-0">
                         <div class="wordmark-exhalo text-[25px] leading-none">
                             <span class="text-[#0B2545]">exhal</span><span class="text-[#00A8E8]">o</span>
                         </div>
@@ -256,10 +224,7 @@
                             <div class="pointer-events-none absolute -right-8 -bottom-10 w-48 h-48 rounded-full bg-white/25 blur-2xl"></div>
                             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
                                 <div class="max-w-xl">
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/90 text-[#0369A1] text-[11px] font-bold">
-                                        EXHALO-Proto-v1
-                                    </span>
-                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0B2545] mt-2.5 tracking-tight">
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight">
                                         Selamat datang, Tim Exhalo
                                     </h2>
                                     <p class="text-xs sm:text-sm text-[#0B2545]/80 font-medium mt-1.5 leading-relaxed">
@@ -401,7 +366,6 @@
                                         <span class="text-slate-500">Status Alat</span>
                                         <span id="kpi-device-status" class="font-extrabold text-slate-600">TERPUTUS</span>
                                     </div>
-                                    <span id="kpi-device-host" class="hidden">EXHALO-Proto-v1</span>
                                 </div>
                             </div>
                         </div>

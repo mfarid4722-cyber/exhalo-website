@@ -1,1308 +1,218 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exhalo — Dashboard Skrining TB Berbasis VOC</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        html, body {
-            background-color: #EBF5FF;
-            color: #0F172A;
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        /* Background foto dari GitHub yang samar (tanpa efek gradasi) */
-        .login-photo-bg {
-            position: relative;
-            background-color: #EBF5FF;
-            overflow: hidden;
-        }
-        .login-photo-bg::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image: url('https://raw.githubusercontent.com/USERNAME/REPO/main/bg%20exhalo.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            opacity: 0.22;
-            filter: blur(2px) saturate(0.85);
-            pointer-events: none;
-            z-index: 0;
-        }
-        .login-photo-bg > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .soft-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 1.25rem;
-            box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
-        }
-
-        /* Consistent scrollbar & touch comfort */
-        .table-scroll::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
-        }
-        .table-scroll::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 9999px;
-        }
-
-        @media print {
-            body {
-                background: #FFFFFF !important;
-            }
-            #login-view, #app-view, #toast-container {
-                display: none !important;
-            }
-            #detail-modal {
-                position: static !important;
-                background: transparent !important;
-                padding: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhalo — Dashboard Skrining TB</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#EFEFF3;color:#1f2340}
+.card{background:#fff;border-radius:1.5rem;padding:1.25rem}
+.btn{border-radius:999px;padding:.65rem 1.2rem;font-weight:700;font-size:.875rem;background:#4B5CF6;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.alt{background:#eef0ff;color:#3340c4}
+.inp{width:100%;border:1px solid #dcdfee;border-radius:.9rem;padding:.7rem .9rem;background:#fff}
+:focus-visible{outline:3px solid #9aa4ff;outline-offset:2px}
+.nav{display:block;width:100%;text-align:left;padding:.7rem 1rem;border-radius:999px;font-weight:600;font-size:.875rem}
+.nav.on{background:#fff;color:#4B5CF6;box-shadow:0 8px 20px #4b5cf626}
+.card{border:1px solid #eef0f8}
+@media print{
+ body{background:#fff}
+ body>*:not(#modal){display:none!important}
+ #modal{position:static!important;background:none!important;padding:0!important}
+ #modal>div{max-height:none!important;overflow:visible!important}
+ .noprint{display:none!important}
+}
+</style>
 </head>
-<body class="min-h-screen antialiased">
+<body>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+<main id="login" class="relative overflow-hidden min-h-screen grid place-items-center p-4" style="background:#c9d0ff">
+ <img data-img="bg%20exhalo.jpg" alt="" class="absolute inset-0 w-full h-full object-cover">
+ <div class="absolute inset-0" style="background:linear-gradient(115deg,#2f3bc4e6,#4B5CF6b3 45%,#eef0ffd9)"></div>
+ <div class="relative w-full max-w-5xl grid md:grid-cols-2 gap-8 items-center">
+  <section class="text-white text-center md:text-left">
+   <div class="hidden md:grid w-80 h-80 mx-auto rounded-full bg-white/20 place-items-center"><svg viewBox="0 0 200 180" aria-hidden="true" class="w-64"><path d="M100 10v70l-22 18m22-18 22 18" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M82 55C45 45 15 110 22 155c6 25 66 8 66-15V75z" fill="#ff8a7a"/><path d="M118 55c37-10 67 55 60 100-6 25-66 8-66-15V75z" fill="#ffc94d"/></svg></div>
+   <h1 class="text-3xl font-extrabold mt-6">Simplify screening with Exhalo dashboard</h1>
+   <p class="mt-2 text-indigo-100">Expiration Health Analyzer for Lung-TB Objective Screening</p>
+  </section>
+  <form id="loginForm" class="w-full max-w-md mx-auto rounded-[2rem] bg-white/90 backdrop-blur p-7 lg:p-9 space-y-4 shadow-2xl shadow-indigo-950/30" novalidate>
+   <div class="flex justify-center items-center gap-3 h-16"><svg viewBox="0 0 200 180" aria-hidden="true" class="h-14"><path d="M100 10v70l-22 18m22-18 22 18" stroke="#3340c4" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M82 55C45 45 15 110 22 155c6 25 66 8 66-15V75z" fill="#4B5CF6"/><path d="M118 55c37-10 67 55 60 100-6 25-66 8-66-15V75z" fill="#4B5CF6"/></svg><div class="logo h-14"></div></div>
+   <div class="text-center"><h2 class="text-3xl font-extrabold">Welcome Back</h2><p class="text-slate-500 text-sm mt-1">Log in to continue your screening</p></div>
+   <label class="relative block text-slate-500"><svg viewBox="0 0 24 24" class="absolute left-4 top-3.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="user" class="inp !pl-12 text-slate-900" placeholder="Username" aria-label="Username" autocomplete="username"></label>
+   <div class="relative text-slate-500"><svg viewBox="0 0 24 24" class="absolute left-4 top-3.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="pass" type="password" class="inp !pl-12 !pr-12 text-slate-900" placeholder="Password" aria-label="Password" autocomplete="current-password">
+    <button type="button" id="eye" aria-label="Tampilkan password" aria-pressed="false" class="absolute right-3 top-3"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+   <div class="flex justify-between text-sm"><label class="flex gap-2"><input type="checkbox" id="remember"> Remember me</label><button type="button" id="forgot" class="font-semibold text-[#4B5CF6]">Forgot password?</button></div>
+   <p id="err" role="alert" class="text-sm text-red-600 min-h-[1.25rem]"></p>
+   <button class="btn w-full !py-3.5 !text-base" style="background:linear-gradient(90deg,#4B5CF6,#3340c4)">Log In →</button>
+   <p class="text-center text-sm">Don’t have an account? <button type="button" id="signup" class="font-bold text-[#4B5CF6]">Sign Up</button></p>
+  </form>
+ </div>
+</main>
 
-    <!-- =================================================================== -->
-    <!-- 1. LOGIN VIEW (ADMIN / TIM EXHALO)                                  -->
-    <!-- =================================================================== -->
-    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 login-photo-bg">
-        <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl border border-sky-100 shadow-xl shadow-sky-900/15 p-7 sm:p-8 space-y-6">
-            <div class="flex flex-col items-center text-center space-y-2">
-                <img src="https://raw.githubusercontent.com/USERNAME/REPO/main/logo%20exhalo.jpg" alt="Logo Exhalo"
-                    class="w-16 h-16 rounded-2xl shadow-sm object-cover border border-sky-100">
-                <div class="wordmark-exhalo text-[34px] leading-none">
-                    <span class="text-[#0B2545]">exhal</span><span class="text-[#00A8E8]">o</span>
-                </div>
-                <p class="text-xs text-slate-500 font-medium">Expiration Health Analyzer for Lung-TB Objective Screening</p>
-            </div>
-
-            <form id="login-form" class="space-y-4">
-                <div>
-                    <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
-                    <input id="login-username" type="text" required autocomplete="username" placeholder="exhalo"
-                        class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-sky-400">
-                </div>
-                <div>
-                    <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-                    <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
-                        class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-sky-400">
-                </div>
-                <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                    Username atau password tidak sesuai.
-                </p>
-                <button type="submit" class="w-full py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold shadow-md shadow-sky-500/20 transition">
-                    Masuk ke Dashboard
-                </button>
-            </form>
-        </div>
+<div id="app" class="hidden bg-white min-h-screen md:min-h-[calc(100vh-2rem)] md:m-4 md:rounded-[2rem] shadow-xl shadow-indigo-900/10">
+ <aside class="bg-[#FAFAFE] md:rounded-l-[2rem] p-5 md:w-60 shrink-0 flex flex-col gap-4">
+  <div class="logo h-11"></div>
+  <nav class="flex md:block flex-wrap gap-1 md:space-y-2 md:mt-4">
+   <button class="nav" data-go="dash">▦ &nbsp;Dashboard</button>
+   <button class="nav" data-go="periksa">✚ &nbsp;Pemeriksaan &amp; Alat</button>
+   <button class="nav" data-go="riwayat">☰ &nbsp;Riwayat Pasien</button>
+   <button id="logout" class="nav">⇥ &nbsp;Keluar</button>
+  </nav>
+  <div class="hidden md:block mt-auto bg-[#4B5CF6] text-white rounded-3xl p-4 text-center"><svg viewBox="0 0 200 180" aria-hidden="true" class="w-32 mx-auto"><path d="M100 10v70l-22 18m22-18 22 18" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M82 55C45 45 15 110 22 155c6 25 66 8 66-15V75z" fill="#ff8a7a"/><path d="M118 55c37-10 67 55 60 100-6 25-66 8-66-15V75z" fill="#ffc94d"/><circle cx="170" cy="30" r="9" fill="#a5f3e0"/><circle cx="188" cy="58" r="5" fill="#fff"/><circle cx="28" cy="40" r="7" fill="#a5f3e0"/></svg><b class="status block text-sm"></b><p id="summary" class="text-xs text-indigo-100 mb-3"></p><button class="btn !bg-white !text-[#3340c4]" data-go="periksa">+ Pemeriksaan</button></div>
+ </aside>
+ <div class="flex-1 min-w-0 p-4 lg:p-7 space-y-5">
+  <header class="flex flex-wrap items-center gap-3">
+   <input id="search" type="search" placeholder="Cari nama atau gejala pasien" aria-label="Cari pasien" class="inp !rounded-full !bg-[#F6F7FC] w-full sm:w-72 mr-auto">
+   <span class="text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-3 py-2">Mode simulasi</span>
+   <button class="btn conn"></button>
+   <span class="flex items-center gap-2 text-sm font-bold"><i class="w-9 h-9 rounded-full bg-indigo-100 text-[#4B5CF6] grid place-items-center not-italic">TE</i>Tim Exhalo</span>
+  </header>
+  <p id="toast" role="status" class="hidden rounded-2xl bg-amber-100 text-amber-900 px-4 py-3 text-sm font-semibold"></p>
+  <section id="v-dash" class="view space-y-5">
+   <h2 class="text-xl font-bold">Ringkasan Skrining</h2>
+   <div class="relative bg-[#4B5CF6] text-white rounded-[2rem] p-7 lg:p-10">
+    <div class="sm:max-w-[62%]"><h1 class="text-2xl lg:text-3xl font-extrabold">Selamat datang, Tim Exhalo</h1><p class="text-indigo-100 mt-1 text-sm">Expiration Health Analyzer for Lung-TB Objective Screening</p><div id="stats" class="flex flex-wrap gap-8 mt-6"></div></div>
+    <svg viewBox="0 0 200 180" aria-hidden="true" class="hidden sm:block absolute right-6 -top-6 h-[115%]"><path d="M100 10v70l-22 18m22-18 22 18" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M82 55C45 45 15 110 22 155c6 25 66 8 66-15V75z" fill="#ff8a7a"/><path d="M118 55c37-10 67 55 60 100-6 25-66 8-66-15V75z" fill="#ffc94d"/><circle cx="170" cy="30" r="9" fill="#a5f3e0"/><circle cx="188" cy="58" r="5" fill="#fff"/><circle cx="28" cy="40" r="7" fill="#a5f3e0"/></svg>
+   </div>
+   <div class="grid lg:grid-cols-2 2xl:grid-cols-3 gap-5 items-start">
+    <div><h3 class="font-bold mb-3">Pemeriksaan Terakhir</h3><div id="recent" class="card space-y-2 !p-3"></div></div>
+    <div><h3 class="font-bold mb-3">Aktivitas Skrining</h3><div id="activity" class="space-y-3"></div></div>
+    <div><h3 class="font-bold mb-3">Sensor Alat</h3><div class="card !p-3"><div id="sensors" class="space-y-2"></div><p class="text-xs text-slate-500 mt-3">Modul Filtrasi &amp; Daya: filter <span id="fil">—</span>, baterai <span id="bat">—</span></p></div></div>
+   </div>
+  </section>
+  <section id="v-periksa" class="view hidden grid lg:grid-cols-2 gap-4 items-start">
+   <form id="scr" class="card space-y-3">
+    <h2 class="font-extrabold text-lg">Pemeriksaan baru</h2>
+    <label class="block text-sm font-semibold">Nama Lengkap Pasien<input name="nama" class="inp mt-1" required maxlength="80" placeholder="Contoh: Rina Kartika"></label>
+    <div class="grid grid-cols-2 gap-3">
+     <label class="text-sm font-semibold">Usia (Tahun)<input name="usia" type="number" min="0" max="120" required class="inp mt-1"></label>
+     <label class="text-sm font-semibold">Jenis Kelamin<select name="jk" required class="inp mt-1"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></label>
     </div>
-
-    <!-- =================================================================== -->
-    <!-- 2. MAIN APPLICATION SHELL (TABLET SIDEBAR + RIGHT RAIL LAYOUT)      -->
-    <!-- =================================================================== -->
-    <div id="app-view" class="hidden min-h-screen flex bg-[#EBF5FF]">
-
-        <!-- Mobile Overlay -->
-        <div id="mobile-overlay" class="fixed inset-0 z-40 bg-slate-900/40 hidden lg:hidden"></div>
-
-        <!-- Left Sidebar -->
-        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-sky-100 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
-            <div class="p-5 space-y-6">
-                <!-- Brand Header -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <img src="https://raw.githubusercontent.com/USERNAME/REPO/main/logo%20exhalo.jpg" alt="Logo Exhalo"
-                            class="w-10 h-10 rounded-xl shadow-sm object-cover border border-sky-100 shrink-0">
-                        <div class="wordmark-exhalo text-[25px] leading-none">
-                            <span class="text-[#0B2545]">exhal</span><span class="text-[#00A8E8]">o</span>
-                        </div>
-                    </div>
-                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup menu">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Sidebar Navigation -->
-                <nav class="space-y-1.5" aria-label="Navigasi utama">
-                    <button type="button" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition bg-[#E0F2FE] text-[#0284C7]">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                        </svg>
-                        <span>Dashboard</span>
-                    </button>
-                    <button type="button" data-nav="new-patient" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0284C7]">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                        </svg>
-                        <span>Pemeriksaan &amp; Alat</span>
-                    </button>
-                    <button type="button" data-nav="history" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0284C7]">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span>Riwayat Pasien</span>
-                    </button>
-                </nav>
-            </div>
-
-            <!-- Bottom Operator Card -->
-            <div class="p-4 border-t border-sky-100 space-y-2.5">
-                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-[#0B2545] truncate">Tim Exhalo</p>
-                        <p id="sidebar-esp-status" class="text-[10px] font-semibold text-slate-500 truncate">Alat: TERPUTUS</p>
-                    </div>
-                    <button id="logout-btn" type="button" title="Keluar" class="px-2.5 py-1.5 rounded-lg bg-white border border-sky-200 text-[11px] font-semibold text-slate-600 hover:text-rose-600 hover:border-rose-200 transition shrink-0">
-                        Keluar
-                    </button>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Right Main Area -->
-        <div class="flex-1 flex flex-col min-w-0">
-            <!-- Top Search & Utility Header -->
-            <header class="sticky top-0 z-30 bg-[#EBF5FF]/90 backdrop-blur-md px-4 sm:px-6 py-3.5 border-b border-sky-100/80 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 flex-1 max-w-xl">
-                    <button id="open-sidebar-btn" type="button" class="lg:hidden p-2 rounded-xl bg-white border border-sky-200 text-slate-700 shrink-0" aria-label="Buka menu">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
-                        </svg>
-                    </button>
-                    <div class="relative flex-1 min-w-0">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
-                        </svg>
-                        <input id="top-global-search" type="text" placeholder="Cari nama pasien, ID, atau No. RM..."
-                            class="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-sky-200/80 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30 focus:border-sky-400 shadow-sm">
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                    <span id="header-esp-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-sky-200 text-slate-600 text-[11px] font-semibold shadow-sm">
-                        <span id="header-esp-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        <span id="header-esp-text">TERPUTUS</span>
-                    </span>
-                    <button type="button" data-nav-shortcut="new-patient" class="px-4 py-2 rounded-full bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold shadow-sm shadow-sky-500/25 transition">
-                        + Pemeriksaan
-                    </button>
-                    <span id="page-title" class="hidden">Dashboard</span>
-                </div>
-            </header>
-
-            <!-- Main Content -->
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1360px] w-full mx-auto space-y-6">
-
-                <!-- ================================================= -->
-                <!-- SECTION 1: DASHBOARD OVERVIEW (2-COLUMN TABLET UI)  -->
-                <!-- ================================================= -->
-                <section id="section-dashboard" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-
-                    <!-- Left / Center Main Column (8 cols) -->
-                    <div class="xl:col-span-8 space-y-6 min-w-0">
-                        <!-- Hero Banner Card -->
-                        <div class="sky-hero-bg rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-md shadow-sky-500/15">
-                            <div class="pointer-events-none absolute -right-8 -bottom-10 w-48 h-48 rounded-full bg-white/25 blur-2xl"></div>
-                            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-                                <div class="max-w-xl">
-                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight">
-                                        Selamat datang, Tim Exhalo
-                                    </h2>
-                                    <p class="text-xs sm:text-sm text-[#0B2545]/80 font-medium mt-1.5 leading-relaxed">
-                                        Expiration Health Analyzer for Lung-TB Objective Screening
-                                    </p>
-                                    <div class="mt-4 flex flex-wrap items-center gap-2.5">
-                                        <button type="button" data-nav-shortcut="new-patient" class="px-5 py-2.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-sm transition">
-                                            Mulai Pemeriksaan →
-                                        </button>
-                                        <button type="button" data-nav-shortcut="history" class="px-4 py-2.5 rounded-full bg-white/95 hover:bg-white text-[#0B2545] text-xs font-bold transition">
-                                            Lihat Riwayat
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Active / Latest Screening Strip -->
-                        <div class="soft-card p-4 sm:p-5 bg-[#E0F2FE]/60 border-sky-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="w-12 h-12 rounded-2xl bg-white border border-sky-200 flex items-center justify-center text-[#0284C7] font-extrabold text-sm shrink-0">
-                                    VOC
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#0369A1]">Pemeriksaan Terakhir</p>
-                                    <p id="latest-patient-summary" class="text-sm font-bold text-[#0B2545] truncate">Memuat data...</p>
-                                    <div class="w-full max-w-xs h-2 bg-white rounded-full overflow-hidden mt-1.5 border border-sky-200">
-                                        <div id="latest-score-bar" class="h-full bg-[#0284C7] rounded-full transition-all duration-300" style="width: 40%"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <button id="open-latest-detail-btn" type="button" class="px-4 py-2.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition shrink-0 self-start sm:self-center">
-                                Buka Laporan
-                            </button>
-                        </div>
-
-                        <!-- 4 Colored Subsystem / Sensor Cards -->
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between px-0.5">
-                                <h3 class="text-sm font-extrabold text-[#0B2545]">Subsistem &amp; Sensor Utama</h3>
-                                <span id="tft-sync-label" class="text-[11px] font-semibold text-[#0284C7]">TFT LCD: STANDBY</span>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                                <div class="rounded-2xl p-4 bg-violet-50 border border-violet-100 flex flex-col justify-between min-h-[104px]">
-                                    <div>
-                                        <p class="text-[11px] font-extrabold text-violet-700">BME688</p>
-                                        <p class="text-[11px] text-violet-600/80 font-medium">VOC Utama</p>
-                                    </div>
-                                    <p id="live-bme688" class="text-sm font-extrabold text-[#0B2545] tabular-nums mt-3">—</p>
-                                </div>
-                                <div class="rounded-2xl p-4 bg-rose-50 border border-rose-100 flex flex-col justify-between min-h-[104px]">
-                                    <div>
-                                        <p class="text-[11px] font-extrabold text-rose-700">SGP41</p>
-                                        <p class="text-[11px] text-rose-600/80 font-medium">VOC / NOx</p>
-                                    </div>
-                                    <p id="live-sgp41" class="text-sm font-extrabold text-[#0B2545] tabular-nums mt-3">—</p>
-                                </div>
-                                <div class="rounded-2xl p-4 bg-emerald-50 border border-emerald-100 flex flex-col justify-between min-h-[104px]">
-                                    <div>
-                                        <p class="text-[11px] font-extrabold text-emerald-700">SHT40</p>
-                                        <p class="text-[11px] text-emerald-600/80 font-medium">Suhu / RH</p>
-                                    </div>
-                                    <p id="live-sht40" class="text-sm font-extrabold text-[#0B2545] tabular-nums mt-3">—</p>
-                                </div>
-                                <div class="rounded-2xl p-4 bg-amber-50 border border-amber-100 flex flex-col justify-between min-h-[104px]">
-                                    <div>
-                                        <p class="text-[11px] font-extrabold text-amber-700">BMP280</p>
-                                        <p class="text-[11px] text-amber-600/80 font-medium">Tekanan</p>
-                                    </div>
-                                    <p id="live-bmp280" class="text-sm font-extrabold text-[#0B2545] tabular-nums mt-3">—</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Patient Screening Table -->
-                        <div class="soft-card overflow-hidden">
-                            <div class="p-4 sm:p-5 border-b border-sky-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                                <div>
-                                    <h3 class="text-sm font-extrabold text-[#0B2545]">Daftar Hasil Skrining Pasien</h3>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Klik Detail untuk grafik VOC, biomarker, dan cetak PDF/CSV.</p>
-                                </div>
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <input id="dash-search" type="text" placeholder="Filter nama / No. RM..."
-                                        class="px-3.5 py-2 rounded-full border border-sky-200 bg-sky-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30 w-full sm:w-48">
-                                    <select id="dash-filter"
-                                        class="px-3.5 py-2 rounded-full border border-sky-200 bg-sky-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30">
-                                        <option value="ALL">Semua Status</option>
-                                        <option value="Positif/Terkonfirmasi">Positif/Terkonfirmasi</option>
-                                        <option value="Negatif/Normal">Negatif/Normal</option>
-                                        <option value="Menunggu Alat">Menunggu Alat</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="overflow-x-auto table-scroll">
-                                <table class="w-full text-left border-collapse min-w-[680px]">
-                                    <thead>
-                                        <tr class="bg-sky-50/70 border-b border-sky-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                            <th class="px-4 py-3">ID / Waktu</th>
-                                            <th class="px-4 py-3">Pasien</th>
-                                            <th class="px-4 py-3">Usia / JK</th>
-                                            <th class="px-4 py-3">BME / SGP</th>
-                                            <th class="px-4 py-3">Skor ML</th>
-                                            <th class="px-4 py-3">Status</th>
-                                            <th class="px-4 py-3 text-right">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="dashboard-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right Summary Rail (4 cols) -->
-                    <div class="xl:col-span-4 space-y-5 min-w-0 xl:sticky xl:top-20">
-                        <!-- Daily Screening Goal Ring Card -->
-                        <div class="soft-card p-5">
-                            <h3 class="text-sm font-extrabold text-[#0B2545] mb-3.5">Ringkasan Skrining</h3>
-                            <div class="flex items-center gap-4">
-                                <div class="relative w-20 h-20 shrink-0">
-                                    <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                                        <circle cx="40" cy="40" r="32" fill="none" stroke="#E0F2FE" stroke-width="8"/>
-                                        <circle id="goal-ring-circle" cx="40" cy="40" r="32" fill="none" stroke="#0284C7" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="120"/>
-                                    </svg>
-                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                        <span id="kpi-total" class="text-base font-extrabold text-[#0B2545] tabular-nums">0</span>
-                                        <span class="text-[9px] font-bold text-slate-400 uppercase">Data</span>
-                                    </div>
-                                </div>
-                                <div class="space-y-2 text-xs flex-1">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-slate-500">Terindikasi TB</span>
-                                        <span id="kpi-positive" class="font-extrabold text-rose-600 tabular-nums">0</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-slate-500">Negatif / Normal</span>
-                                        <span id="kpi-negative" class="font-extrabold text-emerald-600 tabular-nums">0</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-slate-500">Status Alat</span>
-                                        <span id="kpi-device-status" class="font-extrabold text-slate-600">TERPUTUS</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Recent Patients Card -->
-                        <div class="soft-card p-5">
-                            <div class="flex items-center justify-between mb-3.5">
-                                <h3 class="text-sm font-extrabold text-[#0B2545]">Antrean Terbaru</h3>
-                                <span class="text-[11px] font-bold text-[#0284C7]">Real-time</span>
-                            </div>
-                            <div id="right-queue-list" class="space-y-2.5"></div>
-                        </div>
-
-                        <!-- Hardware Readiness Card -->
-                        <div class="rounded-3xl p-5 bg-[#E0F2FE] border border-sky-200 space-y-2.5">
-                            <p class="text-xs font-extrabold text-[#0B2545]">Modul Filtrasi &amp; Daya</p>
-                            <p class="text-[11px] text-slate-600 leading-relaxed">
-                                Modul A (PTFE/HEPA) • Modul B (Zeolit 3A) • Mini Pump 12V • Solenoid 3-Way • Buck 5V.
-                            </p>
-                            <button type="button" data-nav-shortcut="new-patient" class="mt-1 w-full py-2.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition">
-                                Kelola Koneksi Alat
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ================================================= -->
-                <!-- SECTION 2: PEMERIKSAAN & KONEKSI ALAT ESP32         -->
-                <!-- ================================================= -->
-                <section id="section-new-patient" class="hidden grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                    <!-- Left: Device Connection & Cycle Log -->
-                    <div class="xl:col-span-5 space-y-5 min-w-0">
-                        <div class="soft-card p-5 sm:p-6 space-y-4">
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <h3 class="text-sm font-extrabold text-[#0B2545]">Koneksi Alat Exhalo</h3>
-                                    <p id="device-conn-desc" class="text-xs text-slate-500 mt-0.5">Tekan tombol untuk menghubungkan ke alat.</p>
-                                </div>
-                                <span id="wifi-conn-badge" class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0">
-                                    <span id="wifi-conn-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    <span id="wifi-conn-text">BELUM TERHUBUNG</span>
-                                </span>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                                <button id="esp-connect-btn" type="button" class="py-2.5 px-5 rounded-full bg-[#0B2545] hover:bg-[#0f3159] text-white text-xs font-bold transition shrink-0">
-                                    Hubungkan ke Alat
-                                </button>
-                            </div>
-
-                            <!-- Log Status Menghubungkan Alat -->
-                            <div class="pt-3 border-t border-sky-100 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#0B2545]">Log Status Alat</p>
-                                    <span id="conn-log-count" class="text-[10px] font-bold text-[#0284C7]">1 status</span>
-                                </div>
-                                <ul id="conn-status-log" class="space-y-1.5 max-h-36 overflow-y-auto table-scroll pr-1 text-xs">
-                                    <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-100">
-                                        <span class="font-semibold text-slate-600">Alat menunggu WiFi</span>
-                                        <span class="text-[10px] font-mono text-slate-400 shrink-0">Standby</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="soft-card p-5 sm:p-6 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-extrabold text-[#0B2545]">Log Siklus Napas</h3>
-                                <span id="cycle-phase-badge" class="text-[11px] font-bold text-[#0284C7] bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200">IDLE</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-sky-100 rounded-full overflow-hidden">
-                                <div id="cycle-progress-bar" class="h-full bg-[#0284C7] transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                            <p id="cycle-status-text" class="text-xs text-slate-500">Siap memulai akuisisi VOC napas pasien.</p>
-                        </div>
-                    </div>
-
-                    <!-- Right: Patient Registration & Screening Form -->
-                    <div class="xl:col-span-7 min-w-0">
-                        <div class="soft-card p-5 sm:p-6">
-                            <div class="mb-5">
-                                <h3 class="text-base font-extrabold text-[#0B2545]">Formulir Pemeriksaan Pasien</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Isi identitas pasien lalu jalankan akuisisi napas atau simpan sebagai antrean.</p>
-                            </div>
-
-                            <form id="patient-form" class="space-y-4">
-                                <div>
-                                    <label for="patient-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pasien</label>
-                                    <input id="patient-name" type="text" required placeholder="Contoh: Rina Kartika"
-                                        class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30">
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label for="patient-age" class="block text-xs font-bold text-slate-700 mb-1">Usia (Tahun)</label>
-                                        <input id="patient-age" type="number" min="1" max="120" required value="34"
-                                            class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30">
-                                    </div>
-                                    <div>
-                                        <label for="patient-gender" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
-                                        <select id="patient-gender" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30">
-                                            <option value="P">Perempuan (P)</option>
-                                            <option value="L">Laki-laki (L)</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label for="patient-notes" class="block text-xs font-bold text-slate-700 mb-1">Gejala</label>
-                                    <textarea id="patient-notes" rows="2" placeholder="Contoh: batuk lebih dari 2 minggu, demam ringan, keringat malam..."
-                                        class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30"></textarea>
-                                </div>
-
-                                <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                                    <button id="start-scan-btn" type="submit" class="flex-1 py-3 px-5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-md shadow-sky-500/20 transition">
-                                        Jalankan Pemeriksaan VOC &amp; Prediksi ML
-                                    </button>
-                                    <button id="queue-patient-btn" type="button" class="py-3 px-5 rounded-full bg-white hover:bg-sky-50 text-[#0B2545] border border-sky-200 text-xs font-bold transition">
-                                        Simpan Antrean
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ================================================= -->
-                <!-- SECTION 3: RIWAYAT PASIEN & EKSPOR DATA             -->
-                <!-- ================================================= -->
-                <section id="section-history" class="hidden space-y-5">
-                    <div class="soft-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
-                            <h2 class="text-lg font-extrabold text-[#0B2545]">Riwayat Pemeriksaan Pasien</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Arsip lengkap hasil telemetri VOC, skor Random Forest, dan ekspor CSV.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <input id="history-search" type="text" placeholder="Cari nama / ID / RM..."
-                                class="px-4 py-2 rounded-full border border-sky-200 bg-sky-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/30 w-full sm:w-56">
-                            <button id="export-csv-btn" type="button" class="px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition">
-                                Ekspor CSV
-                            </button>
-                            <button id="reset-demo-btn" type="button" class="px-4 py-2 rounded-full bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">
-                                Reset Data Demo
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="soft-card overflow-hidden">
-                        <div class="overflow-x-auto table-scroll">
-                            <table class="w-full text-left border-collapse min-w-[760px]">
-                                <thead>
-                                    <tr class="bg-sky-50/70 border-b border-sky-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        <th class="px-4 py-3">ID</th>
-                                        <th class="px-4 py-3">Waktu</th>
-                                        <th class="px-4 py-3">Nama / No. RM</th>
-                                        <th class="px-4 py-3">BME688</th>
-                                        <th class="px-4 py-3">SGP41</th>
-                                        <th class="px-4 py-3">Skor ML</th>
-                                        <th class="px-4 py-3">Status</th>
-                                        <th class="px-4 py-3 text-right">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="history-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- 3. DETAIL REPORT MODAL (VOC CHART + BIOMARKER + PRINT/CSV)          -->
-    <!-- =================================================================== -->
-    <div id="detail-modal" class="fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-2xl rounded-3xl border border-sky-100 shadow-2xl overflow-hidden my-auto">
-            <div class="px-6 py-4 bg-[#EBF5FF] border-b border-sky-100 flex items-center justify-between gap-3">
-                <div>
-                    <p id="modal-record-id" class="text-[11px] font-bold uppercase tracking-wider text-[#0284C7]">EXH-000</p>
-                    <h3 id="modal-patient-name" class="text-base font-extrabold text-[#0B2545]">Laporan Skrining</h3>
-                </div>
-                <button id="close-modal-btn" type="button" class="no-print p-2 rounded-xl bg-white border border-sky-200 text-slate-600 hover:bg-slate-50" aria-label="Tutup modal">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-5">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100">
-                        <p class="text-[10px] font-bold text-slate-400 uppercase">Persentase</p>
-                        <p id="modal-score" class="font-extrabold text-[#0284C7] mt-0.5">—</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100">
-                        <p class="text-[10px] font-bold text-slate-400 uppercase">Hasil Laporan</p>
-                        <p id="modal-status" class="font-extrabold text-[#0B2545] mt-0.5">—</p>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-100 flex items-center justify-between gap-4">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#0369A1]">Kesimpulan Pemeriksaan</p>
-                        <p id="modal-result-summary" class="text-sm font-extrabold text-[#0B2545] mt-0.5">—</p>
-                    </div>
-                    <span id="modal-result-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">—</span>
-                </div>
-
-                <div class="p-4 rounded-2xl border border-slate-100 bg-white">
-                    <p class="text-xs font-extrabold text-[#0B2545] mb-2">Kurva Respon Sensor VOC (BME688 &amp; SGP41)</p>
-                    <div class="h-48">
-                        <canvas id="voc-detail-chart"></canvas>
-                    </div>
-                </div>
-
-                <p id="modal-notes" class="text-xs text-slate-600 bg-slate-50 rounded-2xl p-3.5 border border-slate-100">Catatan: —</p>
-
-                <div class="no-print flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                    <button id="print-report-btn" type="button" class="px-4 py-2 rounded-full bg-white hover:bg-sky-50 text-[#0B2545] border border-sky-200 text-xs font-bold transition">
-                        Cetak / Simpan PDF
-                    </button>
-                    <button id="close-modal-footer-btn" type="button" class="px-5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition">
-                        Selesai
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        (function () {
-            'use strict';
-
-            const STORAGE_KEY = 'exhalo_records_v1';
-            const AUTH_KEY = 'exhalo_auth';
-
-            const SEED_RECORDS = [
-                {
-                    id: 'EXH-1042',
-                    time: '30 Des 2026, 09:15',
-                    name: 'Ahmad Fauzi',
-                    rm: 'RM-2026-041',
-                    age: 42,
-                    gender: 'L',
-                    cough: '>= 2 minggu',
-                    bme: 418,
-                    sgp: 274,
-                    temp: 33.8,
-                    rh: 78,
-                    press: 1011.2,
-                    score: 84,
-                    status: 'Positif/Terkonfirmasi',
-                    notes: 'Disarankan rujukan TCM sputum & foto toraks.'
-                },
-                {
-                    id: 'EXH-1041',
-                    time: '30 Des 2026, 08:50',
-                    name: 'Siti Nurhaliza',
-                    rm: 'RM-2026-040',
-                    age: 29,
-                    gender: 'P',
-                    cough: '< 2 minggu',
-                    bme: 162,
-                    sgp: 118,
-                    temp: 32.9,
-                    rh: 71,
-                    press: 1011.8,
-                    score: 14,
-                    status: 'Negatif/Normal',
-                    notes: 'Pola VOC dalam rentang baseline normal.'
-                },
-                {
-                    id: 'EXH-1040',
-                    time: '30 Des 2026, 08:20',
-                    name: 'Budi Santoso',
-                    rm: 'RM-2026-039',
-                    age: 51,
-                    gender: 'L',
-                    cough: 'Kontak erat TB',
-                    bme: null,
-                    sgp: null,
-                    temp: null,
-                    rh: null,
-                    press: null,
-                    score: null,
-                    status: 'Menunggu Alat',
-                    notes: 'Antrean skrining lanjutan.'
-                }
-            ];
-
-            let isConnected = false;
-            let telemetryTimer = null;
-            let connectStepTimer = null;
-            let detailChart = null;
-            let activeNav = 'dashboard';
-            let connLogs = [
-                { text: 'Alat menunggu WiFi', tone: 'wait', time: 'Standby' }
-            ];
-
-            function renderConnLog() {
-                const listEl = document.getElementById('conn-status-log');
-                const countEl = document.getElementById('conn-log-count');
-                if (!listEl) return;
-
-                const toneMap = {
-                    wait: 'bg-sky-50/70 border-sky-100 text-slate-600',
-                    connecting: 'bg-amber-50 border-amber-200 text-amber-800',
-                    connected: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-                    disconnected: 'bg-slate-50 border-slate-200 text-slate-600'
-                };
-
-                listEl.innerHTML = connLogs.map((item) => `
-                    <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${toneMap[item.tone] || toneMap.wait}">
-                        <span class="font-semibold truncate">${item.text}</span>
-                        <span class="text-[10px] font-mono opacity-75 shrink-0">${item.time}</span>
-                    </li>
-                `).join('');
-
-                if (countEl) {
-                    countEl.textContent = `${connLogs.length} status`;
-                }
-            }
-
-            function pushConnLog(text, tone = 'wait') {
-                const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                connLogs = [{ text, tone, time }, ...connLogs].slice(0, 12);
-                renderConnLog();
-            }
-
-            function showToast(message, tone = 'info') {
-                const container = document.getElementById('toast-container');
-                if (!container) return;
-                const palette = {
-                    info: 'bg-[#0B2545] text-white border-sky-700',
-                    success: 'bg-emerald-700 text-white border-emerald-600',
-                    warn: 'bg-amber-600 text-white border-amber-500',
-                    error: 'bg-rose-700 text-white border-rose-600'
-                };
-                const el = document.createElement('div');
-                el.className = `px-4 py-3 rounded-2xl border shadow-lg text-xs font-semibold pointer-events-auto transition ${palette[tone] || palette.info}`;
-                el.textContent = message;
-                container.appendChild(el);
-                setTimeout(() => {
-                    el.style.opacity = '0';
-                    setTimeout(() => el.remove(), 220);
-                }, 2800);
-            }
-
-            function getRecords() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_RECORDS));
-                        return [...SEED_RECORDS];
-                    }
-                    const parsed = JSON.parse(raw);
-                    return Array.isArray(parsed) ? parsed : [...SEED_RECORDS];
-                } catch (err) {
-                    return [...SEED_RECORDS];
-                }
-            }
-
-            function saveRecords(records) {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-                } catch (err) {
-                    showToast('Gagal menyimpan data lokal.', 'warn');
-                }
-            }
-
-            function statusBadge(status) {
-                if (status === 'Positif/Terkonfirmasi' || status === 'Positif') {
-                    return '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Positif</span>';
-                }
-                if (status === 'Negatif/Normal' || status === 'Negatif') {
-                    return '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Negatif</span>';
-                }
-                return '<span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menunggu</span>';
-            }
-
-            function formatSimpleResult(status) {
-                if (status === 'Positif/Terkonfirmasi' || status === 'Positif') return 'Positif';
-                if (status === 'Negatif/Normal' || status === 'Negatif') return 'Negatif';
-                return 'Menunggu';
-            }
-
-            function switchSection(target) {
-                activeNav = target;
-                const map = {
-                    'dashboard': 'section-dashboard',
-                    'new-patient': 'section-new-patient',
-                    'history': 'section-history'
-                };
-                Object.values(map).forEach((id) => {
-                    const sec = document.getElementById(id);
-                    if (!sec) return;
-                    if (id === map[target]) {
-                        sec.classList.remove('hidden');
-                        sec.classList.add('grid');
-                    } else {
-                        sec.classList.add('hidden');
-                        sec.classList.remove('grid');
-                    }
-                });
-
-                document.querySelectorAll('.nav-btn').forEach((btn) => {
-                    const isActive = btn.dataset.nav === target;
-                    btn.className = isActive
-                        ? 'nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition bg-[#E0F2FE] text-[#0284C7]'
-                        : 'nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-sky-50 hover:text-[#0284C7]';
-                });
-
-                const titleEl = document.getElementById('page-title');
-                if (titleEl) {
-                    titleEl.textContent = target === 'dashboard' ? 'Dashboard' : target === 'new-patient' ? 'Pemeriksaan & Alat' : 'Riwayat Pasien';
-                }
-            }
-
-            function renderDashboardTable() {
-                const tbody = document.getElementById('dashboard-table-body');
-                if (!tbody) return;
-                const q = (document.getElementById('dash-search')?.value || '').trim().toLowerCase();
-                const filter = document.getElementById('dash-filter')?.value || 'ALL';
-
-                const rows = getRecords().filter((r) => {
-                    const matchFilter = filter === 'ALL' || r.status === filter;
-                    const matchQuery = !q ||
-                        r.name.toLowerCase().includes(q) ||
-                        r.rm.toLowerCase().includes(q) ||
-                        r.id.toLowerCase().includes(q);
-                    return matchFilter && matchQuery;
-                });
-
-                if (!rows.length) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada data skrining yang cocok.</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = rows.slice(0, 8).map((r) => `
-                    <tr class="hover:bg-sky-50/50 transition">
-                        <td class="px-4 py-3">
-                            <p class="font-bold text-[#0B2545]">${r.id}</p>
-                            <p class="text-[10px] text-slate-400">${r.time}</p>
-                        </td>
-                        <td class="px-4 py-3">
-                            <p class="font-bold text-[#0B2545]">${r.name}</p>
-                            <p class="text-[10px] text-slate-500">${r.rm}</p>
-                        </td>
-                        <td class="px-4 py-3 text-slate-600">${r.age} th / ${r.gender}</td>
-                        <td class="px-4 py-3 font-mono text-[11px] text-slate-700">${r.bme ?? '—'} / ${r.sgp ?? '—'}</td>
-                        <td class="px-4 py-3 font-extrabold text-[#0284C7]">${r.score === null ? '—' : r.score + '%'}</td>
-                        <td class="px-4 py-3">${statusBadge(r.status)}</td>
-                        <td class="px-4 py-3 text-right">
-                            <button type="button" onclick="window.openExhaloDetail('${r.id}')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-[#0284C7] font-bold text-[11px] transition">
-                                Detail
-                            </button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-
-            function renderHistoryTable() {
-                const tbody = document.getElementById('history-table-body');
-                if (!tbody) return;
-                const q = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
-                const rows = getRecords().filter((r) =>
-                    !q ||
-                    r.name.toLowerCase().includes(q) ||
-                    r.rm.toLowerCase().includes(q) ||
-                    r.id.toLowerCase().includes(q)
-                );
-
-                if (!rows.length) {
-                    tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada riwayat pasien.</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = rows.map((r) => `
-                    <tr class="hover:bg-sky-50/50 transition">
-                        <td class="px-4 py-3 font-bold text-[#0B2545]">${r.id}</td>
-                        <td class="px-4 py-3 text-slate-500">${r.time}</td>
-                        <td class="px-4 py-3">
-                            <p class="font-bold text-[#0B2545]">${r.name}</p>
-                            <p class="text-[10px] text-slate-500">${r.rm}</p>
-                        </td>
-                        <td class="px-4 py-3 font-mono">${r.bme ?? '—'}</td>
-                        <td class="px-4 py-3 font-mono">${r.sgp ?? '—'}</td>
-                        <td class="px-4 py-3 font-extrabold text-[#0284C7]">${r.score === null ? '—' : r.score + '%'}</td>
-                        <td class="px-4 py-3">${statusBadge(r.status)}</td>
-                        <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                            <button type="button" onclick="window.openExhaloDetail('${r.id}')" class="px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-[#0284C7] font-bold text-[11px]">Detail</button>
-                            <button type="button" onclick="window.deleteExhaloRecord('${r.id}')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">Hapus</button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-
-            function renderAll() {
-                const records = getRecords();
-                const total = records.length;
-                const pos = records.filter(r => formatSimpleResult(r.status) === 'Positif').length;
-                const neg = records.filter(r => formatSimpleResult(r.status) === 'Negatif').length;
-
-                document.getElementById('kpi-total').textContent = total;
-                document.getElementById('kpi-positive').textContent = pos;
-                document.getElementById('kpi-negative').textContent = neg;
-
-                // Update circular ring progress (target 10 data for visual scale)
-                const ring = document.getElementById('goal-ring-circle');
-                if (ring) {
-                    const ratio = Math.min(1, total / 10);
-                    ring.style.strokeDashoffset = String(201 - (201 * ratio));
-                }
-
-                // Latest screening strip
-                const latest = records[0];
-                const latestSummary = document.getElementById('latest-patient-summary');
-                const latestBar = document.getElementById('latest-score-bar');
-                const latestBtn = document.getElementById('open-latest-detail-btn');
-                if (latest && latestSummary && latestBar && latestBtn) {
-                    const resLabel = formatSimpleResult(latest.status);
-                    latestSummary.textContent = `${latest.name} • ${resLabel} (${latest.score === null ? 'Menunggu' : latest.score + '%'})`;
-                    latestBar.style.width = `${latest.score === null ? 18 : Math.max(12, latest.score)}%`;
-                    latestBtn.onclick = () => window.openExhaloDetail(latest.id);
-                }
-
-                // Right rail recent queue
-                const queueEl = document.getElementById('right-queue-list');
-                if (queueEl) {
-                    queueEl.innerHTML = records.slice(0, 4).map((r, idx) => `
-                        <button type="button" onclick="window.openExhaloDetail('${r.id}')" class="w-full flex items-center justify-between p-2.5 rounded-2xl bg-sky-50/70 hover:bg-sky-100/70 border border-sky-100 text-left transition">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-6 h-6 rounded-full bg-white border border-sky-200 text-[#0284C7] font-extrabold text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
-                                <div class="truncate">
-                                    <p class="text-xs font-bold text-[#0B2545] truncate">${r.name}</p>
-                                    <p class="text-[10px] text-slate-500 truncate">${formatSimpleResult(r.status)}</p>
-                                </div>
-                            </div>
-                            <span class="text-xs font-extrabold text-[#0284C7] shrink-0 ml-2">${r.score === null ? '—' : r.score + '%'}</span>
-                        </button>
-                    `).join('');
-                }
-
-                renderDashboardTable();
-                renderHistoryTable();
-            }
-
-            function updateTelemetryCards(sample) {
-                document.getElementById('live-bme688').textContent = `${sample.bme} Ω·k`;
-                document.getElementById('live-sgp41').textContent = `${sample.sgp} VOC`;
-                document.getElementById('live-sht40').textContent = `${sample.temp}°C / ${sample.rh}%`;
-                document.getElementById('live-bmp280').textContent = `${sample.press} hPa`;
-            }
-
-            function startTelemetryLoop() {
-                stopTelemetryLoop();
-                const tick = () => {
-                    const sample = {
-                        bme: (180 + Math.random() * 260).toFixed(0),
-                        sgp: (105 + Math.random() * 190).toFixed(0),
-                        temp: (32.4 + Math.random() * 2.2).toFixed(1),
-                        rh: (68 + Math.random() * 14).toFixed(0),
-                        press: (1010.5 + Math.random() * 2.4).toFixed(1)
-                    };
-                    updateTelemetryCards(sample);
-                };
-                tick();
-                telemetryTimer = setInterval(tick, 2200);
-            }
-
-            function stopTelemetryLoop() {
-                if (telemetryTimer) {
-                    clearInterval(telemetryTimer);
-                    telemetryTimer = null;
-                }
-            }
-
-            function setDeviceUiState(state) {
-                const headerBadge = document.getElementById('header-esp-badge');
-                const headerDot = document.getElementById('header-esp-dot');
-                const headerText = document.getElementById('header-esp-text');
-                const sidebarStatus = document.getElementById('sidebar-esp-status');
-                const badge = document.getElementById('wifi-conn-badge');
-                const dot = document.getElementById('wifi-conn-dot');
-                const text = document.getElementById('wifi-conn-text');
-                const kpiStatus = document.getElementById('kpi-device-status');
-                const desc = document.getElementById('device-conn-desc');
-                const btn = document.getElementById('esp-connect-btn');
-                const tft = document.getElementById('tft-sync-label');
-
-                if (state === 'connected') {
-                    isConnected = true;
-                    btn.textContent = 'Putuskan Alat';
-                    btn.className = 'py-2.5 px-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0';
-                    desc.textContent = 'Alat terhubung dan siap melakukan pemeriksaan.';
-                    headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold';
-                    headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                    headerText.textContent = 'TERHUBUNG';
-                    if (sidebarStatus) sidebarStatus.textContent = 'Alat: TERHUBUNG';
-                    badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-                    text.textContent = 'TERHUBUNG';
-                    kpiStatus.textContent = 'TERHUBUNG';
-                    kpiStatus.className = 'text-xs font-extrabold text-emerald-600';
-                    if (tft) tft.textContent = 'TFT LCD: SYNCED';
-                    startTelemetryLoop();
-                } else if (state === 'connecting') {
-                    isConnected = false;
-                    btn.textContent = 'Menghubungkan...';
-                    desc.textContent = 'Sedang menghubungkan ke alat...';
-                    headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold';
-                    headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                    headerText.textContent = 'MENGHUBUNGKAN';
-                    if (sidebarStatus) sidebarStatus.textContent = 'Alat: MENGHUBUNGKAN';
-                    badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-                    text.textContent = 'MENGHUBUNGKAN';
-                    kpiStatus.textContent = 'MENGHUBUNGKAN';
-                    kpiStatus.className = 'text-xs font-extrabold text-amber-600';
-                } else {
-                    isConnected = false;
-                    stopTelemetryLoop();
-                    btn.textContent = 'Hubungkan ke Alat';
-                    btn.className = 'py-2.5 px-5 rounded-full bg-[#0B2545] hover:bg-[#0f3159] text-white text-xs font-bold transition shrink-0';
-                    desc.textContent = 'Tekan tombol untuk menghubungkan ke alat.';
-                    headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-sky-200 text-slate-600 text-[11px] font-semibold';
-                    headerDot.className = 'w-2 h-2 rounded-full bg-slate-400';
-                    headerText.textContent = 'TERPUTUS';
-                    if (sidebarStatus) sidebarStatus.textContent = 'Alat: TERPUTUS';
-                    badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-semibold px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200';
-                    dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
-                    text.textContent = 'BELUM TERHUBUNG';
-                    kpiStatus.textContent = 'TERPUTUS';
-                    kpiStatus.className = 'text-xs font-extrabold text-slate-600';
-                    if (tft) tft.textContent = 'TFT LCD: STANDBY';
-                }
-            }
-
-            window.openExhaloDetail = function (id) {
-                const rec = getRecords().find((r) => r.id === id);
-                if (!rec) return;
-
-                const resultLabel = formatSimpleResult(rec.status);
-                const pctText = rec.score === null ? 'Menunggu' : `${rec.score}%`;
-
-                document.getElementById('modal-record-id').textContent = rec.id;
-                document.getElementById('modal-patient-name').textContent = rec.name;
-                document.getElementById('modal-rm').textContent = rec.rm;
-                document.getElementById('modal-demo').textContent = `${rec.age} th / ${rec.gender}`;
-                document.getElementById('modal-score').textContent = pctText;
-                document.getElementById('modal-status').textContent = resultLabel;
-                document.getElementById('modal-result-summary').textContent = rec.score === null
-                    ? 'Menunggu hasil pemeriksaan alat'
-                    : `${resultLabel} — ${rec.score}%`;
-
-                const badgeEl = document.getElementById('modal-result-badge');
-                if (badgeEl) {
-                    badgeEl.textContent = resultLabel;
-                    if (resultLabel === 'Positif') {
-                        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200';
-                    } else if (resultLabel === 'Negatif') {
-                        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
-                    } else {
-                        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200';
-                    }
-                }
-
-                document.getElementById('modal-notes').textContent = `Catatan: ${rec.notes || '—'}`;
-
-                const modal = document.getElementById('detail-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-
-                const ctx = document.getElementById('voc-detail-chart');
-                if (detailChart) {
-                    detailChart.destroy();
-                    detailChart = null;
-                }
-                if (ctx && typeof Chart !== 'undefined') {
-                    const baseBme = rec.bme || 190;
-                    const baseSgp = rec.sgp || 130;
-                    detailChart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: ['0s', '5s', '10s', '15s', '20s', '25s', '30s'],
-                            datasets: [
-                                {
-                                    label: 'BME688 (VOC)',
-                                    data: [0.55, 0.72, 0.91, 1.0, 0.88, 0.74, 0.62].map((m) => Math.round(baseBme * m)),
-                                    borderColor: '#0284C7',
-                                    backgroundColor: 'rgba(2, 132, 199, 0.12)',
-                                    tension: 0.35,
-                                    fill: true
-                                },
-                                {
-                                    label: 'SGP41 (NOx/VOC)',
-                                    data: [0.6, 0.78, 0.94, 1.04, 0.92, 0.76, 0.64].map((m) => Math.round(baseSgp * m)),
-                                    borderColor: '#E11D48',
-                                    backgroundColor: 'rgba(225, 29, 72, 0.08)',
-                                    tension: 0.35,
-                                    fill: false
-                                }
-                            ]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: { legend: { position: 'bottom' } }
-                        }
-                    });
-                }
-            };
-
-            window.deleteExhaloRecord = function (id) {
-                const next = getRecords().filter((r) => r.id !== id);
-                saveRecords(next);
-                renderAll();
-                showToast(`Data ${id} dihapus.`, 'info');
-            };
-
-            function closeDetailModal() {
-                const modal = document.getElementById('detail-modal');
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-
-            function initAuth() {
-                const loginView = document.getElementById('login-view');
-                const appView = document.getElementById('app-view');
-
-                const showApp = () => {
-                    loginView.classList.add('hidden');
-                    appView.classList.remove('hidden');
-                    renderAll();
-                };
-
-                if (sessionStorage.getItem(AUTH_KEY) === '1') {
-                    showApp();
-                }
-
-                const loginForm = document.getElementById('login-form');
-                if (loginForm && !loginForm.dataset.bound) {
-                    loginForm.dataset.bound = 'true';
-                    loginForm.addEventListener('submit', (e) => {
-                        e.preventDefault();
-                        const u = (document.getElementById('login-username')?.value || '').trim();
-                        const p = (document.getElementById('login-password')?.value || '').trim();
-                        const err = document.getElementById('login-error');
-                        if (u === 'exhalo' && p === 'pimnas2027') {
-                            if (err) err.classList.add('hidden');
-                            sessionStorage.setItem(AUTH_KEY, '1');
-                            showApp();
-                            showToast('Berhasil masuk ke Dashboard Exhalo.', 'success');
-                        } else if (err) {
-                            err.classList.remove('hidden');
-                        }
-                    });
-                }
-
-                document.getElementById('logout-btn')?.addEventListener('click', () => {
-                    sessionStorage.removeItem(AUTH_KEY);
-                    stopTelemetryLoop();
-                    appView.classList.add('hidden');
-                    loginView.classList.remove('hidden');
-                });
-            }
-
-            // Navigation bindings
-            document.querySelectorAll('.nav-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    switchSection(btn.dataset.nav);
-                    if (window.innerWidth < 1024) closeSidebar();
-                });
-            });
-
-            document.querySelectorAll('[data-nav-shortcut]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    switchSection(btn.dataset.navShortcut);
-                    if (window.innerWidth < 1024) closeSidebar();
-                });
-            });
-
-            // Sidebar toggle for mobile & top search sync
-            const sidebarEl = document.getElementById('sidebar');
-            const overlayEl = document.getElementById('mobile-overlay');
-            const closeSidebar = () => {
-                sidebarEl.classList.add('-translate-x-full');
-                overlayEl.classList.add('hidden');
-            };
-            document.getElementById('open-sidebar-btn').addEventListener('click', () => {
-                sidebarEl.classList.remove('-translate-x-full');
-                overlayEl.classList.remove('hidden');
-            });
-            document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
-            overlayEl.addEventListener('click', closeSidebar);
-
-            document.getElementById('top-global-search').addEventListener('input', (e) => {
-                const dashSearch = document.getElementById('dash-search');
-                if (dashSearch) {
-                    dashSearch.value = e.target.value;
-                    renderDashboardTable();
-                }
-            });
-
-            // ESP32 connect toggle with status logs
-            document.getElementById('esp-connect-btn')?.addEventListener('click', () => {
-                if (connectStepTimer) {
-                    clearTimeout(connectStepTimer);
-                    connectStepTimer = null;
-                }
-
-                if (isConnected) {
-                    setDeviceUiState('disconnected');
-                    pushConnLog('Alat terputus, menunggu WiFi', 'disconnected');
-                    showToast('Koneksi alat diputus.', 'info');
-                    return;
-                }
-
-                pushConnLog('Alat menunggu WiFi', 'wait');
-                setDeviceUiState('connecting');
-
-                connectStepTimer = setTimeout(() => {
-                    pushConnLog('Alat sedang dihubungkan', 'connecting');
-                    connectStepTimer = setTimeout(() => {
-                        setDeviceUiState('connected');
-                        pushConnLog('Alat terhubung', 'connected');
-                        showToast('Alat terhubung & telemetri aktif.', 'success');
-                        connectStepTimer = null;
-                    }, 700);
-                }, 450);
-            });
-
-            // Patient form submit & queue
-            const buildRecordFromForm = (isQueuedOnly) => {
-                const name = document.getElementById('patient-name').value.trim();
-                const age = Number(document.getElementById('patient-age').value) || 30;
-                const gender = document.getElementById('patient-gender').value;
-                const symptoms = document.getElementById('patient-notes').value.trim();
-
-                const id = `EXH-${Math.floor(1050 + Math.random() * 8900)}`;
-                const now = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-                if (isQueuedOnly) {
-                    return {
-                        id, time: now, name, rm: '-', age, gender, cough: '-',
-                        bme: null, sgp: null, temp: null, rh: null, press: null,
-                        score: null, status: 'Menunggu Alat', notes: symptoms || '—'
-                    };
-                }
-
-                const bme = Math.round(160 + Math.random() * 290);
-                const sgp = Math.round(110 + Math.random() * 185);
-                const score = Math.min(96, Math.max(8, Math.round(((bme - 150) / 300) * 65 + ((sgp - 100) / 200) * 35)));
-                const status = score >= 55 ? 'Positif' : 'Negatif';
-
-                return {
-                    id, time: now, name, rm: '-', age, gender, cough: '-',
-                    bme, sgp, temp: 33.4, rh: 74, press: 1011.5,
-                    score, status, notes: symptoms || '—'
-                };
-            };
-
-            document.getElementById('patient-form')?.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const bar = document.getElementById('cycle-progress-bar');
-                const phase = document.getElementById('cycle-phase-badge');
-                const statusTxt = document.getElementById('cycle-status-text');
-
-                phase.textContent = 'SAMPLING';
-                bar.style.width = '55%';
-                statusTxt.textContent = 'Mengambil sampel napas melalui Modul A (PTFE/HEPA)...';
-
-                setTimeout(() => {
-                    phase.textContent = 'ML INFERENCE';
-                    bar.style.width = '100%';
-                    statusTxt.textContent = 'Menghitung probabilitas Random Forest...';
-
-                    const rec = buildRecordFromForm(false);
-                    const next = [rec, ...getRecords()];
-                    saveRecords(next);
-                    renderAll();
-                    document.getElementById('patient-form').reset();
-                    switchSection('dashboard');
-                    showToast(`Pemeriksaan ${rec.name} selesai (${rec.score}%).`, 'success');
-                }, 650);
-            });
-
-            document.getElementById('queue-patient-btn')?.addEventListener('click', () => {
-                const nameInput = document.getElementById('patient-name');
-                if (!nameInput.value.trim()) {
-                    showToast('Lengkapi Nama Lengkap Pasien terlebih dahulu.', 'warn');
-                    return;
-                }
-                const rec = buildRecordFromForm(true);
-                saveRecords([rec, ...getRecords()]);
-                renderAll();
-                document.getElementById('patient-form').reset();
-                showToast(`${rec.name} ditambahkan ke antrean.`, 'info');
-            });
-
-            // CSV Export & Reset
-            document.getElementById('export-csv-btn')?.addEventListener('click', () => {
-                const records = getRecords();
-                const header = ['ID', 'Waktu', 'Nama', 'No_RM', 'Usia', 'JK', 'BME688', 'SGP41', 'Skor_ML', 'Status', 'Catatan'];
-                const csv = [
-                    header.join(','),
-                    ...records.map((r) => [
-                        r.id, `"${r.time}"`, `"${r.name}"`, r.rm, r.age, r.gender,
-                        r.bme ?? '', r.sgp ?? '', r.score ?? '', `"${r.status}"`, `"${(r.notes || '').replace(/"/g, '""')}"`
-                    ].join(','))
-                ].join('\n');
-
-                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `exhalo-riwayat-${new Date().toISOString().slice(0, 10)}.csv`;
-                a.click();
-                URL.revokeObjectURL(url);
-                showToast('CSV berhasil diunduh.', 'success');
-            });
-
-            document.getElementById('reset-demo-btn')?.addEventListener('click', () => {
-                saveRecords([...SEED_RECORDS]);
-                renderAll();
-                showToast('Data demo dikembalikan ke awal.', 'info');
-            });
-
-            // Modal controls
-            document.getElementById('close-modal-btn')?.addEventListener('click', closeDetailModal);
-            document.getElementById('close-modal-footer-btn')?.addEventListener('click', closeDetailModal);
-            document.getElementById('print-report-btn')?.addEventListener('click', () => window.print());
-
-            initAuth();
-            renderConnLog();
-            renderAll();
-        })();
-    </script>
+    <label class="block text-sm font-semibold">Gejala<textarea name="gejala" rows="3" maxlength="500" class="inp mt-1" placeholder="Contoh: batuk, demam, keringat malam"></textarea></label>
+    <div class="flex flex-wrap gap-2"><button type="button" id="queueBtn" class="btn alt">Simpan Antrean</button><button id="startBtn" class="btn">Mulai Pemeriksaan</button></div>
+    <div id="prog" class="hidden rounded-2xl bg-indigo-50 p-4" aria-live="polite"><b id="stage" class="text-sm"></b><div class="h-3 rounded-full bg-white mt-2"><div id="bar" class="h-3 rounded-full bg-[#4B5CF6]"></div></div><p id="pct" class="text-xs mt-1"></p></div>
+   </form>
+   <div class="card"><h2 class="font-extrabold">Log Status Alat</h2><button class="btn conn my-3"></button><ol id="log" class="text-sm space-y-2 max-h-80 overflow-auto"></ol></div>
+  </section>
+
+  <section id="v-riwayat" class="view hidden card">
+   <div class="flex flex-wrap gap-2 mb-3"><h2 class="font-extrabold text-lg mr-auto">Riwayat Pasien</h2><button id="csv" class="btn alt">Ekspor CSV</button><button id="reset" class="btn alt">Reset Data Demo</button></div>
+   <div class="overflow-x-auto" id="tHist"></div>
+  </section>
+ </div>
+</div>
+
+<div id="modal" class="hidden fixed inset-0 z-20 bg-slate-900/50 p-4 grid place-items-center" role="dialog" aria-modal="true" aria-label="Laporan skrining">
+ <div class="bg-white rounded-3xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto">
+  <div id="report"></div>
+  <div class="h-60 mt-4"><canvas id="chart"></canvas></div>
+  <div class="noprint flex gap-2 mt-4"><button class="btn" onclick="print()">Cetak / Simpan PDF</button><button id="close" class="btn alt">Tutup</button></div>
+ </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='exhalo-sim';
+let data, saveOk=true, state='off', run=null, chart, logs=[];
+try{const r=localStorage.getItem(KEY);data=r?JSON.parse(r):null;if(!Array.isArray(data))data=null}catch(e){saveOk=false}
+data=data||[];
+let ws=null,live={},lastAt=0;
+const model={versi:'simulasi',fitur:['bme_rasio','sgp_delta'],mean:[0.75,40],std:[0.12,18],bobot:[-1.5,1.5],bias:0,ambang:0.5};
+const seed=()=>[['Budi Santoso',47,'Laki-laki','Batuk berdahak, keringat malam',84],['Siti Aminah',32,'Perempuan','Batuk ringan',16],['Teuku Rahmad',58,'Laki-laki','Demam, berat badan turun',71],['Nurul Huda',25,'Perempuan','Sesak napas',null]].map(([nama,usia,jk,gejala,skor],i)=>({id:'d'+i,nama,usia,jk,gejala,skor,pos:skor>=50,model:'simulasi',waktu:new Date(Date.now()-(4-i)*36e5).toISOString(),curve:skor==null?null:{t:[...Array(16).keys()],bme:[...Array(16).keys()].map(t=>+(52-(t<4?0:skor/4*(1-Math.exp((3-t)/3)))).toFixed(1)),sgp:[...Array(16).keys()].map(t=>Math.round(100+(t<4?0:skor*.8*(1-Math.exp((3-t)/3)))))}}));
+if(!data.length)data=seed();
+class AlatSimulasi{
+ constructor(){let mulai=0,k=0;const n=()=>Math.random()-.5;
+  this.send=()=>{mulai=Date.now();k=Math.random()};
+  const buka=setTimeout(()=>this.onopen?.(),1800);
+  const kirim=setInterval(()=>{const t=(Date.now()-mulai)/1000,a=mulai&&t>=3.75&&t<15?k*Math.min((t-3.75)/4,1):0;this.onmessage?.({data:JSON.stringify({bme688:52*(1-.5*a)+n(),sgp41:100+80*a+n()*3,suhu:31+n(),rh:69+n()*3,tekanan:1009+n(),filter:82,baterai:76})})},500);
+  this.close=()=>{clearTimeout(buka);clearInterval(kirim)}}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));saveOk=true}catch(e){saveOk=false;toast('Penyimpanan browser tidak tersedia. Data hanya bertahan sampai halaman ditutup.')}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),4500)}
+const fallback='<div class="h-full flex items-center gap-2 font-extrabold text-xl text-[#3340c4]"><svg viewBox="0 0 32 32" class="h-full max-h-10"><circle cx="16" cy="16" r="16" fill="#4B5CF6"/><path d="M7 13q5-5 9 0t9 0M7 20q5-5 9 0t9 0" stroke="#fff" stroke-width="2.5" fill="none"/></svg>Exhalo</div>';
+// Ganti USERNAME/REPO di sini saja. File di folder yang sama dengan HTML ini dicoba lebih dulu.
+const GH='https://raw.githubusercontent.com/USERNAME/REPO/main/';
+function muat(i,nama,gagal){i.onerror=()=>{i.onerror=gagal;i.src=GH+nama};i.src=nama}
+$$('.logo').forEach(el=>{const i=new Image();el.innerHTML=fallback;i.className='h-full object-contain';i.alt='Logo Exhalo';i.onload=()=>el.replaceChildren(i);muat(i,'logo%20exhalo.jpg',null)});
+$$('[data-img]').forEach(i=>muat(i,i.dataset.img,()=>i.remove()));
+try{const u=localStorage.getItem('exhalo-user');if(u){$('#user').value=u;$('#remember').checked=true}}catch(e){}
+$('#forgot').onclick=()=>$('#err').textContent='Hubungi admin tim Exhalo untuk mengatur ulang password.';
+$('#signup').onclick=()=>$('#err').textContent='Pendaftaran akun dilakukan oleh admin tim Exhalo.';
+$('#eye').onclick=()=>{const p=$('#pass'),show=p.type==='password';p.type=show?'text':'password';$('#eye').setAttribute('aria-pressed',show);$('#eye').setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password')};
+$('#loginForm').onsubmit=e=>{e.preventDefault();if(!$('#user').value.trim()||$('#pass').value.length<6){$('#err').textContent='Isi username dan password minimal 6 karakter.';return}$('#err').textContent='';$('#pass').value='';try{$('#remember').checked?localStorage.setItem('exhalo-user',$('#user').value.trim()):localStorage.removeItem('exhalo-user')}catch(x){}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#app').classList.add('md:flex');go('dash')};
+$('#logout').onclick=()=>{if(state!=='off')disconnect();$('#app').classList.remove('md:flex');$('#app').classList.add('hidden');$('#login').classList.remove('hidden')};
+function go(v){$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='v-'+v));$$('.nav[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v))}
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function addLog(m){logs.push([new Date().toLocaleTimeString('id-ID'),m]);$('#log').innerHTML=logs.map(l=>`<li class="flex gap-3 border-b pb-2"><time class="text-slate-400 tabular-nums">${l[0]}</time><span>${l[1]}</span></li>`).join('');$('#log').scrollTop=1e6}
+function cancel(msg){if(!run)return;clearInterval(run.t);run=null;$('#prog').classList.add('hidden');$('#startBtn').disabled=false;toast(msg)}
+let guard;
+function connect(){addLog('Alat menunggu WiFi');state='wait';addLog('Alat sedang dihubungkan');device();
+ ws=new AlatSimulasi();
+ guard=setTimeout(()=>{toast('Alat tidak ditemukan. Pastikan alat menyala dan berada di WiFi yang sama.');disconnect()},8000);
+ ws.onopen=()=>{clearTimeout(guard);state='on';lastAt=Date.now();addLog('Alat terhubung');device()};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!['bme688','sgp41','suhu','rh','tekanan'].every(k=>Number.isFinite(d[k])))return;live=d;lastAt=Date.now();if(run&&run.id)run.buf.push({...d,t:(Date.now()-run.t0)/1000});sensors();power()};
+ ws.onclose=()=>disconnect()}
+function disconnect(){clearTimeout(guard);if(ws){ws.onopen=ws.onmessage=ws.onclose=null;ws.close();ws=null}if(state==='off')return;state='off';live={};addLog('Alat terputus, menunggu WiFi');cancel('Pemeriksaan dibatalkan. Pasien tetap di antrean.');device();render()}
+$$('.conn').forEach(b=>b.onclick=()=>state==='off'?connect():disconnect());
+function sensors(){const f=(v,u)=>state==='on'&&Number.isFinite(v)?`${v.toFixed(1)} ${u}`:'—';$('#sensors').innerHTML=[['BME688','Resistansi gas',f(live.bme688,'kΩ'),'bg-[#4B5CF6]'],['SGP41','Sinyal VOC',f(live.sgp41,''),'bg-rose-400'],['SHT40','Suhu / RH',`${f(live.suhu,'°C')} / ${f(live.rh,'%')}`,'bg-teal-400'],['BMP280','Tekanan',f(live.tekanan,'hPa'),'bg-amber-400']].map(([n,l,v,c])=>`<div class="flex items-center gap-3 rounded-2xl p-2"><i class="${c} w-9 h-9 rounded-xl text-white font-bold grid place-items-center not-italic">${n[0]}</i><div class="mr-auto"><b class="text-sm">${n}</b><p class="text-xs text-slate-500">${l}</p></div><b class="text-xs text-right">${v}</b></div>`).join('')}
+function device(){const t={off:'● Alat terputus',wait:'● Menghubungkan',on:'● Alat terhubung'}[state];$$('.status').forEach(e=>e.textContent=t);$$('.conn').forEach(b=>b.textContent=state==='off'?'Hubungkan ke Alat':'Putuskan Alat');$('#summary').textContent=state==='on'?'Menerima data sensor':'Sensor tidak membaca';sensors()}
+setInterval(()=>{if(state==='on'&&Date.now()-lastAt>5000){toast('Alat berhenti mengirim data.');disconnect()}},1000);
+
+const result=p=>p.skor==null?'Menunggu Alat':`${p.pos?'Positif':'Negatif'} — ${p.skor}%`;
+const badge=p=>`<span class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${p.skor==null?'bg-amber-100 text-amber-800':p.pos?'bg-red-100 text-red-700':'bg-emerald-100 text-emerald-700'}">${result(p)}</span>`;
+const act=(a,id,t)=>`<button class="font-bold text-[#4B5CF6] mr-3" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
+function table(rows,del){return rows.length?`<table class="w-full text-sm text-left"><thead class="text-slate-400"><tr><th class="py-2">Pasien</th><th>Waktu</th><th>Hasil</th><th>Aksi</th></tr></thead><tbody>${rows.map(p=>`<tr class="border-t"><td class="py-3 pr-2"><b>${esc(p.nama)}</b><br><span class="text-xs text-slate-500">${esc(p.usia)} th, ${esc(p.jk)}</span></td><td class="pr-2">${new Date(p.waktu).toLocaleDateString('id-ID')}</td><td class="pr-2">${badge(p)}</td><td class="whitespace-nowrap">${p.skor==null?act('run',p.id,'Mulai'):act('open',p.id,'Detail')}${del?act('del',p.id,'Hapus'):''}</td></tr>`).join('')}</tbody></table>`:'<p class="text-slate-500 text-sm py-6">Tidak ada data. Ubah pencarian atau buat pemeriksaan baru.</p>'}
+function render(){
+ const q=$('#search').value.toLowerCase(),sorted=[...data].sort((a,b)=>b.waktu.localeCompare(a.waktu)),rows=sorted.filter(p=>(p.nama+' '+p.gejala).toLowerCase().includes(q));
+ $('#tHist').innerHTML=table(rows,true);
+ const done=sorted.filter(p=>p.skor!=null),pos=done.filter(p=>p.pos).length,wait=data.length-done.length;
+ $('#stats').innerHTML=[['Total pasien',data.length],['Positif',pos],['Negatif',done.length-pos]].map(([a,b])=>`<p class="text-sm">${a}<br><b class="text-2xl">${b}</b></p>`).join('');
+ $('#recent').innerHTML=rows.slice(0,4).map(p=>`<div class="flex items-center gap-3 rounded-2xl p-2 hover:shadow-lg"><i class="w-9 h-9 shrink-0 rounded-xl bg-indigo-100 text-[#4B5CF6] font-bold grid place-items-center not-italic">${esc(p.nama[0])}</i><div class="mr-auto min-w-0"><b class="text-sm block truncate">${esc(p.nama)}</b>${badge(p)}</div><button class="btn alt !px-3 !py-1.5 !text-xs" data-a="${p.skor==null?'run':'open'}" data-id="${esc(p.id)}">${p.skor==null?'Mulai':'Buka Laporan'}</button></div>`).join('')||'<p class="text-sm text-slate-500 p-2">Pasien tidak ditemukan.</p>';
+ const v=done.slice(0,8).reverse().map(p=>p.skor),pts=v.map((y,i)=>`${v.length>1?i*300/(v.length-1):150},${105-y}`).join(' ');
+ $('#activity').innerHTML=`<div class="rounded-3xl bg-[#4B5CF6] text-white p-5"><b>Skor skrining terbaru</b><p class="text-xs text-indigo-100">Persentase per pemeriksaan</p><svg viewBox="-4 0 308 110" class="w-full mt-2" role="img" aria-label="Grafik skor terbaru">${v.length>1?`<polygon points="0,110 ${pts} 300,110" fill="#fff" opacity=".2"/>`:''}<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="grid grid-cols-2 gap-3"><div class="rounded-3xl bg-amber-400 text-white p-5"><b class="text-3xl">${done.length}</b><p class="text-sm">Selesai diperiksa</p></div><div class="rounded-3xl bg-rose-400 text-white p-5"><b class="text-3xl">${wait}</b><p class="text-sm">Menunggu alat</p></div></div>`;
+ power();
+}
+$('#search').oninput=render;
+function power(){for(const [i,v] of [['#fil',live.filter],['#bat',live.baterai]])if($(i))$(i).textContent=Number.isFinite(v)?v+'%':'—'}
+
+function add(){const f=$('#scr');if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f));if(!d.nama.trim()){toast('Nama pasien belum diisi.');return}const p={id:'p'+Date.now(),nama:d.nama.trim(),usia:+d.usia,jk:d.jk,gejala:d.gejala.trim(),skor:null,curve:null,waktu:new Date().toISOString()};data.push(p);save();f.reset();render();return p}
+function ready(){if(run){toast('Tunggu pemeriksaan yang sedang berjalan.');return false}if(state!=='on'){toast('Hubungkan alat dulu, lalu mulai pemeriksaan.');return false}return true}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function infer(buf){const base=buf.filter(d=>d.t<3.75),smp=buf.filter(d=>d.t>=3.75&&d.t<=13.5);if(base.length<2||smp.length<6)return null;
+ const b=avg(base.map(d=>d.bme688)),v={bme_rasio:Math.min(...smp.map(d=>d.bme688))/b,sgp_delta:Math.max(...smp.map(d=>d.sgp41))-avg(base.map(d=>d.sgp41)),suhu:avg(smp.map(d=>d.suhu)),rh:avg(smp.map(d=>d.rh))};
+ const z=model.fitur.reduce((t,f,i)=>t+model.bobot[i]*(v[f]-model.mean[i])/model.std[i],model.bias),pr=1/(1+Math.exp(-z));return Number.isFinite(pr)?pr:null}
+function start(p){
+ go('periksa');$('#prog').classList.remove('hidden');$('#startBtn').disabled=true;const t0=Date.now();
+ ws.send(JSON.stringify({cmd:'mulai'}));
+ const tick=()=>{const x=Math.min((Date.now()-t0)/15000,1);$('#bar').style.width=x*100+'%';$('#pct').textContent=`${Math.round(x*100)}%, sisa ${Math.ceil(15*(1-x))} detik`;$('#stage').textContent=`${p.nama}: ${x<.25?'Filtrasi, jangan meniup dulu':x<.9?'Tiup sekarang, pengambilan sampel VOC':'Inferensi ML'}`;
+  if(x<1)return;const buf=run.buf,pr=infer(buf);
+  if(pr==null){cancel('Data sensor tidak cukup. Periksa alat lalu ulangi.');return}
+  clearInterval(run.t);run=null;$('#prog').classList.add('hidden');$('#startBtn').disabled=false;
+  p.skor=Math.round(pr*100);p.pos=pr>=model.ambang;p.model=model.versi;p.curve={bme:buf.map(d=>d.bme688),sgp:buf.map(d=>d.sgp41),t:buf.map(d=>d.t.toFixed(1))};p.waktu=new Date().toISOString();save();render();open_(p)};
+ run={id:p.id,t0,buf:[],t:setInterval(tick,100)};
+}
+$('#queueBtn').onclick=()=>{if(add())toast('Pasien disimpan ke antrean: Menunggu Alat.')};
+$('#scr').onsubmit=e=>{e.preventDefault();if(!ready())return;const p=add();if(p)start(p)};
+
+function open_(p){
+ $('#report').innerHTML=`<h2 class="text-xl font-extrabold">Laporan Skrining Exhalo (Simulasi)</h2><p class="text-sm text-slate-500 mb-3">${new Date(p.waktu).toLocaleString('id-ID')}</p><p><b>${esc(p.nama)}</b>, ${esc(p.usia)} tahun, ${esc(p.jk)}</p><p class="my-2">${badge(p)}</p><p class="text-sm">Versi model: ${esc(p.model)}</p><p class="text-sm"><b>Gejala:</b> ${esc(p.gejala)||'Tidak dicatat'}</p>`;
+ $('#modal').classList.remove('hidden');$('#close').focus();chart?.destroy();chart=null;
+ if(window.Chart&&p.curve)chart=new Chart($('#chart'),{type:'line',data:{labels:p.curve.t,datasets:[{label:'BME688 (kΩ)',yAxisID:'y',data:p.curve.bme,borderColor:'#4B5CF6',tension:.35},{label:'SGP41',yAxisID:'y1',data:p.curve.sgp,borderColor:'#f59e0b',tension:.35}]},options:{maintainAspectRatio:false,animation:false,scales:{y1:{position:'right'}}}});
+}
+const shut=()=>$('#modal').classList.add('hidden');
+$('#close').onclick=shut;document.onkeydown=e=>{if(e.key==='Escape')shut()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const p=data.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!p)return;
+ if(a==='open')open_(p);
+ if(a==='run'&&ready())start(p);
+ if(a==='del'){if(run?.id===p.id){toast('Pasien ini sedang diperiksa.');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Yakin hapus?';return}data=data.filter(x=>x!==p);save();render()}
+});
+let armed;$('#reset').onclick=e=>{const b=e.target;if(run){toast('Tunggu pemeriksaan selesai.');return}if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Reset Data Demo'},3000);b.textContent='Klik lagi untuk mereset';return}clearTimeout(armed);armed=0;b.textContent='Reset Data Demo';data=seed();save();render()};
+$('#csv').onclick=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};const txt=[['Nama','Usia','Jenis Kelamin','Gejala','Waktu','Hasil (simulasi)','Versi Model'],...data.map(p=>[p.nama,p.usia,p.jk,p.gejala,p.waktu,result(p),p.model||''])].map(r=>r.map(c).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv'}));a.download='exhalo-riwayat.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+device();render();
+</script>
 </body>
 </html>
